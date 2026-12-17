@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f1efe4">
+  <title>Masuk — Bondly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=9">
+</head>
+<body data-page="login" class="auth-shell">
+  <main class="auth-layout">
+    <section class="auth-brand-panel">
+      <a class="brand auth-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/images/bondly-symbol.png" alt=""></span>
+        <span class="brand-copy"><strong>Bondly</strong><small>Connecting Everyone, Securely</small></span>
+      </a>
+      <div class="auth-brand-copy">
+        <span class="auth-overline">RUANG UNTUK TERHUBUNG</span>
+        <h1>Orang penting<br>pantas diingat.</h1>
+        <p>Tempat sederhana untuk menyimpan informasi orang-orang yang berarti bagi Anda.</p>
+        <div class="auth-illustration" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="orbit orbit-three"></div>
+          <div class="orbit-center">B</div>
+          <span class="orbit-dot dot-one"></span><span class="orbit-dot dot-two"></span><span class="orbit-dot dot-three"></span>
+        </div>
+      </div>
+      <p class="auth-panel-footer">Kontak pribadi Anda, tertata dengan baik.</p>
+    </section>
+
+    <section class="auth-form-panel flex items-center justify-center">
+      <div class="auth-form-wrap">
+        <div id="alert-container"></div>
+        <div class="auth-mobile-brand">
+          <a class="brand" href="index.html">
+            <span class="brand-mark" aria-hidden="true"><img src="assets/images/bondly-symbol.png" alt=""></span>
+            <span class="brand-copy"><strong>Bondly</strong><small>Connecting Everyone, Securely</small></span>
+          </a>
+        </div>
+        <p class="eyebrow">SELAMAT DATANG KEMBALI</p>
+        <h2>Masuk ke akun</h2>
+        <p class="auth-intro">Masuk untuk membuka kembali direktori kontak pribadi Anda.</p>
+
+        <form id="login-form" class="auth-form" novalidate>
+          <div class="form-group">
+            <label for="email">Alamat email <span class="required">*</span></label>
+            <input class="form-control" type="email" id="email" name="email" maxlength="255" required autocomplete="email" placeholder="nama@email.com">
+            <span class="field-error" data-error-for="email"></span>
+          </div>
+          <div class="form-group">
+            <label for="password">Password <span class="required">*</span></label>
+            <input class="form-control" type="password" id="password" name="password" required autocomplete="current-password" placeholder="Masukkan password">
+            <span class="field-error" data-error-for="password"></span>
+          </div>
+          <button class="btn btn-primary auth-submit" type="submit">Masuk</button>
+        </form>
+
+        <p class="auth-switch">Belum punya akun? <a href="register.html">Buat akun</a></p>
+        <p class="auth-legal">Dengan masuk, Anda mengakses ruang kontak pribadi Anda.</p>
+      </div>
+    </section>
+  </main>
+  <script src="assets/js/app.js?v=3"></script>
+</body>
+</html>

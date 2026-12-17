@@ -1,0 +1,24 @@
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Izinkan akses langsung ke file yang memang ada (assets, *.html, api/*.php)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Mapping REST-style untuk /api/contacts -> api/contacts/index.php
+    RewriteRule ^api/contacts/?$ api/contacts/index.php [QSA,L]
+
+    # Mapping extensionless untuk endpoint API: /api/auth/login -> api/auth/login.php
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^(.+?)/?$ $1.php [QSA,L]
+</IfModule>
+
+# Lindungi direktori internal agar tidak diakses langsung via browser
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(sql|md)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>

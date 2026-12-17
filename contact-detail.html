@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f2f0e5">
+  <title>Detail Kontak — Bondly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=9">
+</head>
+<body data-page="contact-detail" class="retro-shell">
+  <header class="retro-header">
+    <a class="brand" href="contacts.html">
+      <span class="brand-mark" aria-hidden="true"><img src="assets/images/bondly-symbol.png" alt=""></span>
+      <span class="brand-copy"><strong>Bondly</strong><small>Connecting Everyone, Securely</small></span>
+    </a>
+    <div class="header-account">
+      <span id="nav-user-name" class="account-chip">Memuat...</span>
+      <button id="btn-logout" type="button" class="pixel-button small">Keluar</button>
+    </div>
+  </header>
+
+  <div class="workspace-layout">
+    <aside class="retro-sidebar">
+      <p class="sidebar-label">WORKSPACE</p>
+      <nav class="sidebar-nav" aria-label="Navigasi utama">
+        <a class="sidebar-link active" href="contacts.html" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/></svg>
+          <span>Direktori kontak</span>
+        </a>
+        <a class="sidebar-link" href="contact-form.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/></svg>
+          <span>Tambah kontak</span>
+        </a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="sidebar-note-mark">✳</span>
+        <p>Kontak penting, tersimpan rapi.</p>
+      </div>
+    </aside>
+
+    <div class="workspace-main">
+      <main class="retro-main detail-page">
+        <div id="alert-container"></div>
+        <div class="breadcrumb"><a href="contacts.html">BUKU ALAMAT</a><span>/</span><strong>03 — DETAIL KONTAK</strong></div>
+        <section class="detail-hero">
+      <div>
+        <p class="eyebrow">KARTU KONTAK · PERSONAL DIRECTORY</p>
+        <h1>Detail kontak<span class="blue-period">.</span></h1>
+      </div>
+      <div class="heading-actions">
+        <a class="pixel-button outline" href="contacts.html">← Direktori</a>
+        <a id="btn-edit-contact" class="pixel-button" href="#">Edit kontak</a>
+        <button id="btn-delete-contact" type="button" class="pixel-button danger">Hapus</button>
+      </div>
+        </section>
+
+        <section class="profile-board">
+      <div class="profile-heading">
+        <div class="profile-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+        </div>
+        <div>
+          <p class="eyebrow">SAVED CONNECTION <span>✳</span></p>
+          <h2 id="detail-name" class="profile-name">Memuat...</h2>
+        </div>
+        <span class="profile-stamp">CONTACT<br>NO. 001</span>
+      </div>
+      <div class="profile-details">
+        <div class="detail-item">
+          <span class="detail-icon"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.7L7.7 9.7a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.7-.6l3 .5a2 2 0 0 1 1.3 2.6Z"/></svg></span>
+          <div><span class="detail-label">NOMOR TELEPON</span><span id="detail-phone" class="detail-value">-</span></div>
+        </div>
+        <div class="detail-item">
+          <span class="detail-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+          <div><span class="detail-label">ALAMAT EMAIL</span><span id="detail-email" class="detail-value">-</span></div>
+        </div>
+        <div class="detail-item">
+          <span class="detail-icon"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+          <div><span class="detail-label">ALAMAT</span><span id="detail-address" class="detail-value">-</span></div>
+        </div>
+        <div class="detail-item detail-notes">
+          <span class="detail-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6m-12 5h8m-8 4h8"/></svg></span>
+          <div><span class="detail-label">CATATAN</span><span id="detail-notes" class="detail-value">-</span></div>
+        </div>
+      </div>
+      <div class="profile-meta">
+        <span>DIBUAT <strong id="detail-created">-</strong></span>
+        <span>DIPERBARUI <strong id="detail-updated">-</strong></span>
+      </div>
+        </section>
+        <footer class="retro-footer"><span>BONDLY</span><span>Catat yang penting, jaga tetap dekat.</span><span>✳</span></footer>
+      </main>
+    </div>
+  </div>
+
+  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-card">
+      <span class="modal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6"/></svg></span>
+      <h2 id="delete-modal-title">Hapus kontak ini?</h2>
+      <p>Anda akan menghapus <strong id="delete-modal-name"></strong>. Tindakan ini tidak dapat dibatalkan.</p>
+      <div class="modal-actions">
+        <button id="delete-modal-cancel" type="button" class="pixel-button outline">Batal</button>
+        <button id="delete-modal-confirm" type="button" class="pixel-button danger">Hapus kontak</button>
+      </div>
+    </div>
+  </div>
+  <script src="assets/js/app.js?v=3"></script>
+</body>
+</html>

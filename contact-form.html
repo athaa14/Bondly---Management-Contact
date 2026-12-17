@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f2f0e5">
+  <title>Tambah Kontak — Bondly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=9">
+</head>
+<body data-page="contact-form" class="retro-shell">
+  <header class="retro-header">
+    <a class="brand" href="contacts.html">
+      <span class="brand-mark" aria-hidden="true"><img src="assets/images/bondly-symbol.png" alt=""></span>
+      <span class="brand-copy"><strong>Bondly</strong><small>Connecting Everyone, Securely</small></span>
+    </a>
+    <div class="header-account">
+      <span id="nav-user-name" class="account-chip">Memuat...</span>
+      <button id="btn-logout" type="button" class="pixel-button small">Keluar</button>
+    </div>
+  </header>
+
+  <div class="workspace-layout">
+    <aside class="retro-sidebar">
+      <p class="sidebar-label">WORKSPACE</p>
+      <nav class="sidebar-nav" aria-label="Navigasi utama">
+        <a class="sidebar-link" href="contacts.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/></svg>
+          <span>Direktori kontak</span>
+        </a>
+        <a class="sidebar-link active" href="contact-form.html" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/></svg>
+          <span>Tambah kontak</span>
+        </a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="sidebar-note-mark">✳</span>
+        <p>Kontak penting, tersimpan rapi.</p>
+      </div>
+    </aside>
+
+    <div class="workspace-main">
+      <main class="retro-main form-page">
+        <div id="alert-container"></div>
+        <div class="breadcrumb"><a href="contacts.html">BUKU ALAMAT</a><span>/</span><strong>02 — KONTAK BARU</strong></div>
+
+        <section class="form-hero">
+      <div>
+        <p class="eyebrow">KONEKSI BARU DIMULAI DI SINI</p>
+        <h1 id="form-title">Tambah kontak<span class="blue-period">.</span></h1>
+        <p class="hero-description">Simpan detail penting seseorang agar selalu mudah ditemukan.</p>
+      </div>
+      <div class="form-hero-art" aria-hidden="true">
+        <div class="form-art-plus">+</div>
+        <div class="form-art-card">
+          <div class="form-art-avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></div>
+          <div class="form-art-lines"><i></i><i></i><i></i></div>
+          <span class="form-art-star">✳</span>
+        </div>
+      </div>
+        </section>
+
+        <div class="form-layout">
+      <aside class="form-side-note">
+        <span class="note-index">01 / CONTACT CARD</span>
+        <h2>Detail kecil,<br>koneksi berarti.</h2>
+        <p>Nama, nomor telepon, dan email membantu Anda menemukan orang ini kembali kapan saja.</p>
+        <div class="note-divider"></div>
+        <div class="note-fact"><span>+</span><span>Nomor telepon gunakan kode negara <b>+62</b>.</span></div>
+        <div class="note-fact"><span>✓</span><span>Alamat dan catatan boleh dikosongkan.</span></div>
+        <div class="note-decoration">✳ <small>KEEP IN<br>TOUCH</small></div>
+      </aside>
+
+      <section class="form-board">
+        <div class="form-board-heading">
+          <div><p class="eyebrow">INFORMASI KONTAK</p><h2>Isi detail kontak</h2></div>
+          <span class="required-note"><span class="required">*</span> Wajib diisi</span>
+        </div>
+        <form id="contact-form" class="contact-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="name">Nama lengkap <span class="required">*</span></label>
+              <input class="form-control" type="text" id="name" name="name" maxlength="255" required placeholder="Contoh: Andi Wijaya" autocomplete="name">
+              <span class="field-error" data-error-for="name"></span>
+            </div>
+            <div class="form-group">
+              <label for="phone">Nomor telepon <span class="required">*</span></label>
+              <input class="form-control" type="tel" id="phone" name="phone" maxlength="255" pattern="^\+62[0-9]+$" required placeholder="+6281234567890" autocomplete="tel">
+              <small class="form-hint">Gunakan format +62 diikuti angka.</small>
+              <span class="field-error" data-error-for="phone"></span>
+            </div>
+            <div class="form-group form-span">
+              <label for="email">Alamat email <span class="required">*</span></label>
+              <input class="form-control" type="email" id="email" name="email" maxlength="255" required placeholder="andi@email.com" autocomplete="email">
+              <span class="field-error" data-error-for="email"></span>
+            </div>
+            <div class="form-group form-span">
+              <label for="address">Alamat <span class="optional">(opsional)</span></label>
+              <input class="form-control" type="text" id="address" name="address" maxlength="255" placeholder="Jalan, kota, atau lokasi">
+              <span class="field-error" data-error-for="address"></span>
+            </div>
+            <div class="form-group form-span">
+              <label for="notes">Catatan <span class="optional">(opsional)</span></label>
+              <textarea class="form-control" id="notes" name="notes" rows="3" maxlength="255" placeholder="Tambahkan konteks yang berguna..."></textarea>
+              <span class="field-error" data-error-for="notes"></span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <a class="pixel-button outline" href="contacts.html">Batal</a>
+            <button id="btn-submit-contact" class="pixel-button" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>
+              Simpan kontak
+            </button>
+          </div>
+        </form>
+      </section>
+        </div>
+
+        <footer class="retro-footer"><span>BONDLY</span><span>Catat yang penting, jaga tetap dekat.</span><span>✳</span></footer>
+      </main>
+    </div>
+  </div>
+  <script src="assets/js/app.js?v=3"></script>
+</body>
+</html>

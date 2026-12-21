@@ -67,6 +67,10 @@ if (class_exists('FPDF')) {
 
 class PdfService
 {
+    private const MAX_IMPORT_PDF_BYTES = 20971520;
+    private const MAX_IMPORT_JSON_BYTES = 104857600;
+    private const MAX_IMPORT_CONTACTS = 10000;
+
     public function outputContactsPdf(array $user, array $contacts, string $keyword = ''): void
     {
         if (!class_exists('FPDF')) {
@@ -76,8 +80,30 @@ class PdfService
             );
         }
 
+        $exportContacts = array_map(static fn (array $contact): array => [
+            'name' => (string) ($contact['name'] ?? ''),
+            'phone' => (string) ($contact['phone'] ?? ''),
+            'email' => (string) ($contact['email'] ?? ''),
+            'address' => $contact['address'] ?? null,
+            'notes' => $contact['notes'] ?? null,
+        ], $contacts);
+        $exportPayload = json_encode([
+            'format' => 'bondly-contacts',
+            'version' => 1,
+            'contacts' => $exportContacts,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($exportPayload === false) {
+            throw new RuntimeException('Gagal menyiapkan data kontak untuk PDF.');
+        }
+
+        $compressedPayload = gzencode($exportPayload, 6);
+        if ($compressedPayload === false) {
+            throw new RuntimeException('Gagal mengompres data kontak untuk PDF.');
+        }
+
         $pdf = new ContactPdfDocument('L', 'mm', 'A4');
         $pdf->setMetadataLabels($user['full_name'] . ' (' . $user['email'] . ')', $keyword);
+        $pdf->SetSubject('BONDLY_CONTACTS_V1:' . base64_encode($compressedPayload));
         $pdf->AliasNbPages();
         $pdf->SetAutoPageBreak(true, 18);
         $pdf->AddPage();
@@ -130,8 +156,74 @@ class PdfService
         }
 
         $filename = 'daftar-kontak-' . date('Ymd-His') . '.pdf';
-        $pdf->Output('I', $filename);
+        $pdf->Output('D', $filename);
         exit;
+    }
+
+    public function extractContactsFromExportPdf(string $pdfContents): array
+    {
+        if (
+            strlen($pdfContents) > self::MAX_IMPORT_PDF_BYTES
+            || !str_starts_with($pdfContents, '%PDF-')
+        ) {
+            throw new InvalidArgumentException('File yang dipilih bukan PDF Bondly yang valid.');
+        }
+
+        $subjectPrefix = '/Subject (BONDLY_CONTACTS_V1:';
+        $subjectStart = strpos($pdfContents, $subjectPrefix);
+        if ($subjectStart === false) {
+            throw new InvalidArgumentException('PDF tidak berisi data kontak ekspor Bondly.');
+        }
+
+        $payloadStart = $subjectStart + strlen($subjectPrefix);
+        $payloadEnd = strpos($pdfContents, ')', $payloadStart);
+        if ($payloadEnd === false) {
+            throw new InvalidArgumentException('Metadata data kontak di PDF tidak valid.');
+        }
+
+        $encodedPayload = substr($pdfContents, $payloadStart, $payloadEnd - $payloadStart);
+        if (
+            $encodedPayload === ''
+            || strlen($encodedPayload) > self::MAX_IMPORT_PDF_BYTES
+            || !preg_match('/\A[A-Za-z0-9+\/]+={0,2}\z/', $encodedPayload)
+        ) {
+            throw new InvalidArgumentException('Metadata data kontak di PDF tidak valid.');
+        }
+
+        $compressedPayload = base64_decode($encodedPayload, true);
+        if ($compressedPayload === false) {
+            throw new InvalidArgumentException('Metadata data kontak di PDF tidak valid.');
+        }
+
+        $json = gzdecode($compressedPayload, self::MAX_IMPORT_JSON_BYTES);
+        if ($json === false) {
+            throw new InvalidArgumentException('Data kontak pada PDF tidak dapat dibaca.');
+        }
+
+        try {
+            $payload = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            throw new InvalidArgumentException('Data kontak pada PDF tidak valid.', 0, $e);
+        }
+
+        if (
+            !is_array($payload)
+            || ($payload['format'] ?? null) !== 'bondly-contacts'
+            || ($payload['version'] ?? null) !== 1
+            || !isset($payload['contacts'])
+            || !is_array($payload['contacts'])
+            || count($payload['contacts']) > self::MAX_IMPORT_CONTACTS
+        ) {
+            throw new InvalidArgumentException('Format data kontak PDF tidak didukung.');
+        }
+
+        foreach ($payload['contacts'] as $contact) {
+            if (!is_array($contact)) {
+                throw new InvalidArgumentException('Data kontak pada PDF tidak valid.');
+            }
+        }
+
+        return array_values($payload['contacts']);
     }
 
     private function countLines(FPDF $pdf, float $width, string $text): int

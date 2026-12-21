@@ -50,10 +50,13 @@
         <h1>Orang penting.<br><span>Selalu dekat.</span></h1>
         <p class="hero-description">Semua detail kontak tersimpan rapi, siap ditemukan saat Anda membutuhkannya.</p>
         <div class="heading-actions">
-          <a id="btn-print-pdf" class="pixel-button outline" href="api/contacts/print.php" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
-            Cetak daftar
+          <a id="btn-export-pdf" class="pixel-button outline" href="api/contacts/print.php">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v4h14v-4"/></svg>
+            Ekspor PDF
           </a>
+          <label for="import-pdf-file" class="pixel-button outline">Import PDF</label>
+          <input id="import-pdf-file" class="sr-only" type="file" accept=".pdf,application/pdf" aria-describedby="import-pdf-hint">
+          <small id="import-pdf-hint" class="form-hint">Import hanya mendukung PDF yang diekspor dari Bondly versi ini.</small>
           <a class="pixel-button" href="contact-form.html">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
             + Tambah kontak
@@ -143,6 +146,6 @@
       </div>
     </div>
   </div>
-  <script src="assets/js/app.js?v=3"></script>
+  <script src="assets/js/app.js?v=4"></script>
 </body>
 </html>

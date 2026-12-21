@@ -25,6 +25,8 @@ try {
     $created = $contactService->create((int) $user['id'], $validation['data']);
 
     jsonSuccess($created, 'Kontak baru berhasil ditambahkan.', 201);
+} catch (DuplicateContactException $e) {
+    jsonError('Email atau nomor telepon sudah dipakai kontak lain.', 422, $e->getFieldErrors());
 } catch (Throwable $e) {
     jsonError('Gagal menyimpan kontak baru ke database.', 500);
 }

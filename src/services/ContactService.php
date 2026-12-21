@@ -1,6 +1,21 @@
 <?php
 declare(strict_types=1);
 
+final class DuplicateContactException extends RuntimeException
+{
+    public function __construct(
+        private array $fieldErrors,
+        ?Throwable $previous = null
+    ) {
+        parent::__construct('Email atau nomor telepon kontak sudah digunakan.', 0, $previous);
+    }
+
+    public function getFieldErrors(): array
+    {
+        return $this->fieldErrors;
+    }
+}
+
 class ContactService
 {
     public function __construct(private PDO $pdo)
@@ -85,18 +100,23 @@ class ContactService
 
     public function create(int $userId, array $data): array
     {
+        $this->assertUniqueFields($userId, $data);
         $stmt = $this->pdo->prepare(
             'INSERT INTO contacts (user_id, name, address, phone, email, notes)
              VALUES (:user_id, :name, :address, :phone, :email, :notes)'
         );
-        $stmt->execute([
-            'user_id' => $userId,
-            'name' => $data['name'],
-            'address' => $data['address'],
-            'phone' => $data['phone'],
-            'email' => $data['email'],
-            'notes' => $data['notes'],
-        ]);
+        try {
+            $stmt->execute([
+                'user_id' => $userId,
+                'name' => $data['name'],
+                'address' => $data['address'],
+                'phone' => $data['phone'],
+                'email' => $data['email'],
+                'notes' => $data['notes'],
+            ]);
+        } catch (PDOException $e) {
+            $this->rethrowDuplicateKey($e);
+        }
 
         $contactId = (int) $this->pdo->lastInsertId();
         $created = $this->getById($userId, $contactId);
@@ -115,6 +135,7 @@ class ContactService
             return null;
         }
 
+        $this->assertUniqueFields($userId, $data, $contactId);
         $stmt = $this->pdo->prepare(
             'UPDATE contacts
              SET name = :name,
@@ -124,15 +145,19 @@ class ContactService
                  notes = :notes
              WHERE id = :id AND user_id = :user_id'
         );
-        $stmt->execute([
-            'name' => $data['name'],
-            'address' => $data['address'],
-            'phone' => $data['phone'],
-            'email' => $data['email'],
-            'notes' => $data['notes'],
-            'id' => $contactId,
-            'user_id' => $userId,
-        ]);
+        try {
+            $stmt->execute([
+                'name' => $data['name'],
+                'address' => $data['address'],
+                'phone' => $data['phone'],
+                'email' => $data['email'],
+                'notes' => $data['notes'],
+                'id' => $contactId,
+                'user_id' => $userId,
+            ]);
+        } catch (PDOException $e) {
+            $this->rethrowDuplicateKey($e);
+        }
 
         return $this->getById($userId, $contactId);
     }
@@ -182,5 +207,62 @@ class ContactService
         $stmt->execute($params);
 
         return $stmt->fetchAll();
+    }
+
+    private function assertUniqueFields(int $userId, array $data, ?int $excludeContactId = null): void
+    {
+        $sql = 'SELECT email, phone
+                FROM contacts
+                WHERE user_id = :user_id
+                  AND (email = :email OR phone = :phone)';
+        $params = [
+            'user_id' => $userId,
+            'email' => $data['email'],
+            'phone' => $data['phone'],
+        ];
+
+        if ($excludeContactId !== null) {
+            $sql .= ' AND id <> :exclude_id';
+            $params['exclude_id'] = $excludeContactId;
+        }
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        $errors = [];
+        foreach ($stmt->fetchAll() as $contact) {
+            if (strcasecmp((string) $contact['email'], (string) $data['email']) === 0) {
+                $errors['email'] = 'Email ini sudah digunakan oleh kontak lain.';
+            }
+            if ((string) $contact['phone'] === (string) $data['phone']) {
+                $errors['phone'] = 'Nomor telepon ini sudah digunakan oleh kontak lain.';
+            }
+        }
+
+        if ($errors !== []) {
+            throw new DuplicateContactException($errors);
+        }
+    }
+
+    private function rethrowDuplicateKey(PDOException $e): never
+    {
+        if ((string) $e->getCode() !== '23000' || (int) ($e->errorInfo[1] ?? 0) !== 1062) {
+            throw $e;
+        }
+
+        $constraint = strtolower((string) ($e->errorInfo[2] ?? ''));
+        $errors = [];
+        if (str_contains($constraint, 'uq_contacts_user_email')) {
+            $errors['email'] = 'Email ini sudah digunakan oleh kontak lain.';
+        }
+        if (str_contains($constraint, 'uq_contacts_user_phone')) {
+            $errors['phone'] = 'Nomor telepon ini sudah digunakan oleh kontak lain.';
+        }
+
+        if ($errors === []) {
+            throw $e;
+        }
+
+        throw new DuplicateContactException($errors, $e);
     }
 }

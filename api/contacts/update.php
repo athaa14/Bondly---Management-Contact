@@ -38,6 +38,8 @@ try {
     }
 
     jsonSuccess($updated, 'Data kontak berhasil diperbarui.', 200);
+} catch (DuplicateContactException $e) {
+    jsonError('Email atau nomor telepon sudah dipakai kontak lain.', 422, $e->getFieldErrors());
 } catch (Throwable $e) {
     jsonError('Gagal memperbarui data kontak.', 500);
 }

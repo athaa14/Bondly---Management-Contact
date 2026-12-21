@@ -70,11 +70,12 @@
   }
 
   async function apiFetch(url, options = {}) {
+    const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
     const fetchOptions = {
       credentials: 'same-origin',
       headers: {
         Accept: 'application/json',
-        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.body && !isFormData ? { 'Content-Type': 'application/json' } : {}),
         ...(options.headers || {}),
       },
       ...options,
@@ -290,12 +291,13 @@
     const keywordInput = document.getElementById('search-keyword');
     const pageSizeSelect = document.getElementById('page-size');
     const resetBtn = document.getElementById('btn-reset-search');
-    const printBtn = document.getElementById('btn-print-pdf');
+    const exportPdfBtn = document.getElementById('btn-export-pdf');
+    const importPdfInput = document.getElementById('import-pdf-file');
 
     if (keywordInput) keywordInput.value = state.keyword;
     if (pageSizeSelect) pageSizeSelect.value = String(state.page_size);
 
-    function syncUrlAndPrintLink() {
+    function syncUrlAndExportLink() {
       const q = new URLSearchParams();
       if (state.keyword) q.set('keyword', state.keyword);
       if (state.page > 1) q.set('page', String(state.page));
@@ -304,9 +306,9 @@
       const newUrl = queryStr ? `${window.location.pathname}?${queryStr}` : window.location.pathname;
       window.history.replaceState({}, '', newUrl);
 
-      if (printBtn) {
-        const printQuery = state.keyword ? `?keyword=${encodeURIComponent(state.keyword)}` : '';
-        printBtn.href = `api/contacts/print.php${printQuery}`;
+      if (exportPdfBtn) {
+        const exportQuery = state.keyword ? `?keyword=${encodeURIComponent(state.keyword)}` : '';
+        exportPdfBtn.href = `api/contacts/print.php${exportQuery}`;
       }
       if (resetBtn) {
         resetBtn.style.display = state.keyword ? 'inline-flex' : 'none';
@@ -314,7 +316,7 @@
     }
 
     async function fetchAndRenderContacts() {
-      syncUrlAndPrintLink();
+      syncUrlAndExportLink();
 
       const tbody = document.getElementById('contacts-tbody');
       const paginationBar = document.getElementById('pagination-bar');
@@ -500,6 +502,38 @@
         state.page = 1;
         if (keywordInput) keywordInput.value = '';
         fetchAndRenderContacts();
+      });
+    }
+
+    if (importPdfInput) {
+      importPdfInput.addEventListener('change', async () => {
+        const file = importPdfInput.files && importPdfInput.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('pdf', file);
+        importPdfInput.disabled = true;
+
+        try {
+          const res = await apiFetch('api/contacts/import-pdf.php', {
+            method: 'POST',
+            body: formData,
+          });
+          if (!res.ok || !res.data.success) {
+            showAlert('error', res.data.message || 'Gagal mengimpor PDF kontak.');
+            return;
+          }
+
+          showAlert('success', res.data.message || 'Import PDF selesai.');
+          await fetchAndRenderContacts();
+        } catch (err) {
+          if (err.message !== 'Unauthorized') {
+            showAlert('error', 'Terjadi kesalahan saat mengimpor PDF kontak.');
+          }
+        } finally {
+          importPdfInput.value = '';
+          importPdfInput.disabled = false;
+        }
       });
     }
 
